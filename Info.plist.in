@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>com.sagestreet.audio.ChordReader</string>
+	<key>CFBundleName</key><string>Chord Reader</string>
+	<key>CFBundleExecutable</key><string>Chord Reader</string>
+	<key>CFBundlePackageType</key><string>BNDL</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>AudioComponents</key>
+	<array>
+		<dict>
+			<key>type</key><string>aumi</string>
+			<key>subtype</key><string>ChRd</string>
+			<key>manufacturer</key><string>SgSt</string>
+			<key>name</key><string>Sage Street: Chord Reader</string>
+			<key>description</key><string>Chord Reader</string>
+			<key>version</key><integer>@PACKED@</integer>
+			<key>factoryFunction</key><string>ChordReaderFactory</string>
+			<key>sandboxSafe</key><true/>
+		</dict>
+	</array>
+</dict>
+</plist>
