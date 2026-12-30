@@ -21,7 +21,7 @@ int main(int, char** argv)
 			[[b representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:[dir stringByAppendingFormat:@"/%s.png", s.file] atomically:YES];
 			printf("%s: %s\n", s.file, v.name.text().c_str());
 		}
-		// contact sheet of the 420x230 ones
+		// contact sheet of the 420x256 ones
 		NSArray* names = @[@"empty",@"C",@"Am7",@"Cmaj7",@"DFs",@"Fsm7b5",@"Bbmaj9",@"E7s9",@"long",@"slash"];
 		NSImage* sheet = [[NSImage alloc] initWithSize:NSMakeSize(860, 1330)];
 		[sheet lockFocus]; [[NSColor blackColor] set]; NSRectFill(NSMakeRect(0,0,860,1330));

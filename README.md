@@ -1,26 +1,56 @@
 # Chord Reader
 
-Logic Pro의 MIDI FX 슬롯에서 현재 코드 이름 하나를 크게 보여주는 Audio Unit(`aumi ChRd SgSt`)이다. 입력된 MIDI는 그대로 통과한다.
+A MIDI FX plug-in for Logic Pro that shows the name of the chord being played, large and in real time.
 
-    ./build.sh       # build/Chord Reader.component (Command Line Tools만 필요)
-    ./tests/run.sh   # 코드 인식, 깜빡임, MIDI 통과와 화면 수명 검사
-    ./install.sh     # ~/Library/Audio/Plug-Ins/Components
-    auval -strict -v aumi ChRd SgSt
+<p align="center"><img src="assets/chord-reader.png" width="420" alt="Chord Reader showing B♭maj9 in amber on a dark glass display"></p>
 
-- `src/Chord.h`: 건반 집합에서 코드 이름을 정한다. 근음 후보마다 비용을 매겨 가장 평범한 이름을 고른다.
-- `src/Settle.h`: 누르고 떼는 시간 차이를 정리한다. 타이머 없이 마감 시각만 기록한다.
-- `src/ChordReader.mm`: MIDI 통과와 상태 저장. MIDI 1.0 바이트와 MIDI 2.0 패킷을 모두 다룬다.
-- `src/ChordView.mm`: 화면. 배경은 크기가 바뀔 때, 글자는 코드가 바뀔 때만 그린다.
-- `tests/render.mm`: 실제 화면을 PNG로 그린다.
-- `tests/play.mm`: 사람처럼 시간차를 두고 코드를 치는 가상 MIDI 건반. Logic에서 직접 확인할 때 쓴다.
+- Works with live playing and with recorded regions. MIDI passes through unchanged.
+- Reads single notes, triads, sevenths, tensions, inversions and slash chords.
+- Stays steady when fingers land or lift at slightly different times, and keeps the last chord on screen when your hands leave the keys.
+- The chord name scales with the window.
 
-창 크기는 금속 테두리의 오른쪽, 아래쪽이나 모서리를 끌어 바꾼다. Logic은 AUv2 창에 크기 조절을 제공하지 않고 화면 크기를 따라온다. 크기는 프로젝트에 저장된다. 설치하거나 교체한 뒤에는 Logic을 다시 시작한다.
+## Install
 
-서스테인 페달로 울리는 음은 세지 않는다. 이미 저장된 프로젝트를 위해 AU 식별자는 바꾸지 않는다. 이 Mac 전용 로컬 서명이므로 배포하려면 Developer ID 서명과 공증이 필요하다.
+Requires an Apple silicon Mac with macOS 14 or later, and Apple's Command Line Tools (`xcode-select --install`). There is no prebuilt download; build it from source:
 
-## 라이선스
+```sh
+git clone https://github.com/nearfield/ChordReader.git
+cd ChordReader
+./build.sh
+./install.sh
+```
 
-코드는 [MIT](LICENSE)로 공개한다. 다음은 MIT에 포함되지 않는다.
+This installs the plug-in for the current user, in `~/Library/Audio/Plug-Ins/Components`. Restart Logic Pro afterwards. Developed and tested with Logic Pro 13.
 
-- Sage Street 이름과 로고(`assets/Sage-Street-CI.svg`): 모든 권리를 보유한다. 수정한 버전을 배포할 때는 빼거나 바꾼다.
-- `vendor/AudioUnitSDK`: Apple의 코드이며 [Apache License 2.0](vendor/AudioUnitSDK/LICENSE.txt)을 따른다.
+## Use
+
+On a software instrument track, click the MIDI FX slot and choose **Audio Units > Sage Street > Chord Reader**.
+
+To resize the window, drag the right or bottom edge of the metal frame, or its lower right corner. The size is saved with the project.
+
+Only keys that are held down count. Notes ringing on the sustain pedal are ignored.
+
+## Development
+
+```sh
+./tests/run.sh                    # chord naming, flicker, MIDI pass-through, view lifetime
+auval -strict -v aumi ChRd SgSt   # Apple's validation of the installed plug-in
+```
+
+| File | Role |
+| --- | --- |
+| `src/Chord.h` | Names a set of keys. Every possible root gets a cost, and the plainest name wins. |
+| `src/Settle.h` | Evens out uneven key presses and releases, using deadlines instead of a timer. |
+| `src/ChordReader.mm` | The Audio Unit: MIDI pass-through (MIDI 1.0 and 2.0) and saved state. |
+| `src/ChordView.mm` | The display. It redraws only when the chord or the size changes. |
+| `tests/render.mm` | Draws the real view to PNG files. |
+| `tests/play.mm` | A virtual MIDI keyboard that plays chords with human timing, for trying things in Logic. |
+
+Keep the Audio Unit identifiers (`aumi ChRd SgSt`) as they are, or saved projects will no longer find the plug-in. Builds are signed ad hoc for local use; distributing a binary requires Developer ID signing and notarization.
+
+## License
+
+The code is released under the [MIT License](LICENSE), with two exceptions:
+
+- The Sage Street name and logo, including `assets/Sage-Street-CI.svg` and the logo in the image above, are not covered. All rights reserved. Remove or replace them if you distribute a modified version.
+- `vendor/AudioUnitSDK` is Apple's code, under the [Apache License 2.0](vendor/AudioUnitSDK/LICENSE.txt).
